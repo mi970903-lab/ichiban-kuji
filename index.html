@@ -708,11 +708,14 @@ input{font:inherit}
 .grow .qty button{width:26px;height:28px;border-radius:8px;background:var(--panel-soft);border:1px solid var(--line-strong);color:var(--ink);font-size:14px;line-height:1;display:grid;place-items:center}
 .grow .qty button:active{transform:scale(.94)}
 .grow .qty input{
-  width:32px;height:28px;text-align:center;border-radius:7px;border:1px solid var(--line);
+  width:38px;height:28px;text-align:center;border-radius:7px;border:1px solid var(--line);
   background:transparent;color:var(--ink);font-family:var(--num);font-size:15px;font-weight:700;outline:none;
   -moz-appearance:textfield;
 }
 .grow .qty input::-webkit-outer-spin-button,.grow .qty input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.grow .qty input:focus{border-color:var(--orange);background:rgba(255,122,26,.08)}
+.grow.is-zero .gname,.grow.is-zero .gprize{opacity:.5}
+.grow.is-zero .qty input{color:var(--ink-faint)}
 .palette{grid-column:1/-1;display:none;gap:6px;flex-wrap:wrap;padding-top:2px}
 .palette.on{display:flex}
 .palette button{width:24px;height:24px;border-radius:7px;border:2px solid transparent;background:var(--c)}
@@ -731,6 +734,41 @@ input{font:inherit}
 .switch[aria-checked="true"] i{transform:translateX(19px)}
 .tot{display:flex;align-items:center;justify-content:space-between;padding:10px 0 2px;font-size:12px;color:var(--ink-dim);border-top:1px solid var(--line);margin-top:6px}
 .tot b{font-family:var(--num);font-size:15px;color:var(--ink)}
+.tot em{font-style:normal;font-size:11px;font-weight:600;color:var(--ink-faint);margin-left:5px}
+.tot.bad b{color:var(--danger)}
+/* 판 장수 빠른 설정 */
+.quick{margin-top:8px;padding:10px;border-radius:13px;background:var(--panel-soft);border:1px solid var(--line)}
+.qpresets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.qpreset{
+  height:32px;border-radius:9px;border:1px solid var(--line-strong);background:transparent;color:var(--ink);
+  font-family:var(--num);font-size:14px;font-weight:700;letter-spacing:.02em;white-space:nowrap;
+  transition:border-color .14s ease,background .14s ease,color .14s ease,transform .1s ease;
+}
+.qpreset:hover{border-color:var(--orange);color:var(--orange-2)}
+.qpreset:active{transform:scale(.95)}
+.qpreset.on{border-color:var(--orange);background:rgba(255,122,26,.16);color:var(--orange-2)}
+.qcustom{display:flex;align-items:center;gap:6px;margin-top:8px;min-width:0}
+.qcustom label{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--ink-dim);letter-spacing:.02em;white-space:nowrap}
+.qcustom input{
+  flex:1 1 auto;min-width:0;width:100%;height:34px;padding:0 8px;text-align:center;border-radius:9px;
+  border:1px solid var(--line-strong);background:var(--panel-solid);color:var(--ink);
+  font-family:var(--num);font-size:16px;font-weight:700;outline:none;transition:border-color .16s,background .16s;
+  -moz-appearance:textfield;
+}
+.qcustom input::-webkit-outer-spin-button,.qcustom input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qcustom input:focus{border-color:var(--orange);background:rgba(255,122,26,.08)}
+.qcustom input::placeholder{font-family:var(--read);font-size:11.5px;font-weight:500;color:var(--ink-faint)}
+.qcustom .unit{flex:0 0 auto;font-size:12px;font-weight:600;color:var(--ink-dim)}
+.qapply{
+  flex:0 0 auto;height:34px;padding:0 13px;border-radius:9px;white-space:nowrap;
+  font-size:12.5px;font-weight:800;color:#2a1000;letter-spacing:.01em;
+  background:linear-gradient(160deg,#ffb066,#ff7a1a 60%,#ec6208);
+  box-shadow:0 5px 14px rgba(255,110,26,.24), inset 0 0 0 1px rgba(255,255,255,.38);
+  transition:transform .12s ease,filter .16s ease;
+}
+.qapply:hover{filter:brightness(1.05)}
+.qapply:active{transform:scale(.95)}
+.qhint{margin:7px 0 0;font-size:10.5px;color:var(--ink-faint);line-height:1.5;word-break:keep-all}
 .note{font-size:11px;color:var(--ink-faint);line-height:1.55;margin:6px 0 0;word-break:keep-all}
 .err{display:none;margin:8px 0 0;padding:9px 11px;border-radius:10px;background:rgba(255,90,110,.14);border:1px solid rgba(255,90,110,.4);color:#ffb3bd;font-size:12px}
 .err.on{display:block}
@@ -1106,8 +1144,24 @@ input{font:inherit}
       </div>
     </div>
 
-    <div class="tot"><span>총 티켓</span><span><b id="setTotal">30</b>장</span></div>
-    <p class="note">수량을 바꾸면 저장할 때 판이 새로 섞이고, 지금까지 연 기록은 초기화돼요. 제목·상품명만 바꾸면 기록은 그대로 남아요.</p>
+    <div class="tot"><span>총 티켓</span><span><b id="setTotal">30</b>장<em>최대 200장</em></span></div>
+    <div class="quick" id="quickSet" aria-label="판 장수 빠른 설정">
+      <div class="qpresets" role="group" aria-label="빠른 판 장수 선택">
+        <button type="button" class="qpreset" data-total="10" aria-pressed="false">10장</button>
+        <button type="button" class="qpreset" data-total="20" aria-pressed="false">20장</button>
+        <button type="button" class="qpreset" data-total="30" aria-pressed="false">30장</button>
+        <button type="button" class="qpreset" data-total="50" aria-pressed="false">50장</button>
+        <button type="button" class="qpreset" data-total="80" aria-pressed="false">80장</button>
+      </div>
+      <div class="qcustom">
+        <label for="setTotalInput">직접 입력</label>
+        <input id="setTotalInput" type="number" inputmode="numeric" min="1" max="200" placeholder="예: 100" aria-label="원하는 총 판 장수">
+        <span class="unit">장</span>
+        <button type="button" class="qapply" id="btnApplyTotal">비율 적용</button>
+      </div>
+      <p class="qhint">장수를 고르면 지금 등급 수량 비율 그대로 총 장수를 다시 채워요. 아래에서 숫자를 직접 고친 뒤 저장하세요.</p>
+    </div>
+    <p class="note">수량을 바꾸면 저장할 때 판이 새로 섞이고, 지금까지 연 기록은 초기화돼요. 제목·상품명만 바꾸면 기록은 그대로 남아요. 등급 수량을 0으로 두면 그 등급은 판에서 빠져요.</p>
     <div class="err" id="setErr"></div>
 
     <div class="sheet-foot">
@@ -1380,7 +1434,7 @@ input{font:inherit}
         id: typeof g.id === 'string' && g.id ? g.id : 'g-' + i + '-' + uid(),
         name: String(g.name == null ? '' : g.name).slice(0, 10) || (String.fromCharCode(65 + i) + '상'),
         prize: String(g.prize == null ? '' : g.prize).slice(0, 30),
-        qty: clamp(parseInt(g.qty, 10) || 1, 1, 99),
+        qty: clamp(isNaN(parseInt(g.qty, 10)) ? 1 : parseInt(g.qty, 10), 0, 200),
         color: /^#[0-9a-fA-F]{6}$/.test(g.color || '') ? g.color : PALETTE[i % PALETTE.length],
         img: dataUrlOk(g.img)
       });
@@ -1537,7 +1591,10 @@ input{font:inherit}
       s.total++;
       if (opened[i] === undefined) s.left++;
     });
-    var html = config.grades.map(function (g) {
+    var html = config.grades.filter(function (g) {
+      var s0 = stats[g.id];
+      return !s0 || s0.total > 0;   /* 수량 0인 등급은 판에서 제외 */
+    }).map(function (g) {
       var s = stats[g.id] || { total: 0, left: 0 };
       var out = s.left === 0 && s.total > 0;
       return '<div class="chip' + (out ? ' out' : '') + '" style="--gc:' + esc(g.color) + '">' +
@@ -1953,6 +2010,8 @@ input{font:inherit}
   var setModal = $('#settingsModal'), setTitleInput = $('#setTitleInput');
   var gradeList = $('#gradeList'), setLastInput = $('#setLastInput'), swLast = $('#swLast');
   var lastNameField = $('#lastNameField'), setTotal = $('#setTotal'), setErr = $('#setErr');
+  var quickSet = $('#quickSet'), setTotalInput = $('#setTotalInput'), btnApplyTotal = $('#btnApplyTotal');
+  var MAX_TOTAL = 200, MAX_QTY = 200;
   var draft = null, draftLast = true, draftLastImg = '';
   var lastThumb = $('#lastThumb'), lastImgFile = $('#lastImgFile'), lastImgDel = $('#lastImgDel');
 
@@ -2030,12 +2089,12 @@ input{font:inherit}
   }
 
   function rowHtml(g, idx) {
-    return '<div class="grow" data-id="' + esc(g.id) + '" data-color="' + esc(g.color) + '">' +
+    return '<div class="grow' + (parseInt(g.qty, 10) === 0 ? ' is-zero' : '') + '" data-id="' + esc(g.id) + '" data-color="' + esc(g.color) + '">' +
       '<button class="sw" type="button" style="--c:' + esc(g.color) + '" title="색상 바꾸기" aria-label="색상 바꾸기"></button>' +
       '<input class="gname" value="' + esc(g.name) + '" maxlength="10" placeholder="' + (String.fromCharCode(65 + idx) + '상') + '" aria-label="등급명">' +
-      '<div class="qty" title="수량">' +
+      '<div class="qty" title="수량 (0이면 제외)">' +
       '<button type="button" data-step="-1" aria-label="수량 줄이기">−</button>' +
-      '<input class="gqty" type="number" inputmode="numeric" min="1" max="99" value="' + g.qty + '" aria-label="수량">' +
+      '<input class="gqty" type="number" inputmode="numeric" min="0" max="200" value="' + g.qty + '" aria-label="수량">' +
       '<button type="button" data-step="1" aria-label="수량 늘리기">+</button></div>' +
       '<button class="del" type="button" aria-label="이 등급 삭제">✕</button>' +
       '<div class="gmedia">' +
@@ -2055,7 +2114,69 @@ input{font:inherit}
   function updateTot() {
     var t = draft.reduce(function (s, g) { return s + (parseInt(g.qty, 10) || 0); }, 0);
     setTotal.textContent = t;
+    var totEl = setTotal.parentNode ? setTotal.closest('.tot') : null;
+    if (totEl) totEl.classList.toggle('bad', t < 1 || t > MAX_TOTAL);
+    if (quickSet) {
+      quickSet.querySelectorAll('.qpreset').forEach(function (b) {
+        var on = parseInt(b.dataset.total, 10) === t;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
     return t;
+  }
+  /* 현재 등급 수량 비율을 유지하며 합계가 정확히 n장이 되도록 재배분 (기존 1장 이상 등급은 최소 1장) */
+  function redistributeQty(qtys, n) {
+    var out = qtys.map(function () { return 0; });
+    var idx = [];
+    qtys.forEach(function (q, i) { if (q > 0) idx.push(i); });
+    if (!idx.length) idx = qtys.map(function (_, i) { return i; });  /* 전부 0이면 전체를 같은 비율로 */
+    if (idx.length > n) {
+      /* 등급 수보다 장수가 적으면 수량이 큰 등급부터 1장씩 */
+      idx.slice().sort(function (a, b) { return (qtys[b] - qtys[a]) || (a - b); })
+        .slice(0, n).forEach(function (i) { out[i] = 1; });
+      return out;
+    }
+    var W = idx.reduce(function (s, i) { return s + (qtys[i] || 1); }, 0);
+    var parts = idx.map(function (i) {
+      var w = qtys[i] || 1;
+      var raw = n * w / W;
+      return { i: i, w: w, raw: raw, qty: Math.max(1, Math.floor(raw)) };
+    });
+    var sum = parts.reduce(function (s, p) { return s + p.qty; }, 0);
+    if (sum > n) {
+      /* 최소 1장 보장으로 합이 넘치면 모든 등급 1장 + 남은 몫은 가장 큰 등급에 */
+      var byW = idx.slice().sort(function (a, b) { return (qtys[b] - qtys[a]) || (a - b); });
+      byW.forEach(function (i) { out[i] = 1; });
+      out[byW[0]] += n - idx.length;
+      return out;
+    }
+    /* 남은 장수는 나머지가 큰 등급(동률이면 수량이 큰 등급)부터 한 장씩 */
+    var leftCount = n - sum;
+    var order = parts.slice().sort(function (a, b) {
+      var fa = a.raw - Math.floor(a.raw), fb = b.raw - Math.floor(b.raw);
+      if (fb !== fa) return fb - fa;
+      if (b.w !== a.w) return b.w - a.w;
+      return a.i - b.i;
+    });
+    for (var k = 0; leftCount > 0; k = (k + 1) % order.length) {
+      order[k].qty += 1;
+      leftCount--;
+    }
+    parts.forEach(function (p) { out[p.i] = p.qty; });
+    return out;
+  }
+  function applyTotal(n) {
+    syncDraftFromDom();
+    n = Math.round(Number(n));
+    if (isNaN(n) || n < 1) { err('총 장수는 1장 이상으로 입력해 주세요.'); return false; }
+    if (n > MAX_TOTAL) { err('총 장수는 최대 ' + MAX_TOTAL + '장까지 설정할 수 있어요.'); return false; }
+    var qs = draft.map(function (g) { return parseInt(g.qty, 10) || 0; });
+    var out = redistributeQty(qs, n);
+    draft.forEach(function (g, i) { g.qty = out[i]; });
+    renderRows();
+    setErr.classList.remove('on');
+    return true;
   }
   function syncDraftFromDom() {
     var rows = gradeList.querySelectorAll('.grow');
@@ -2063,15 +2184,15 @@ input{font:inherit}
     (draft || []).forEach(function (g) { prev[g.id] = g; });
     var next = [];
     rows.forEach(function (row) {
-      var q = parseInt(row.querySelector('.gqty').value, 10);
-      var p = prev[row.dataset.id];
+      var raw = row.querySelector('.gqty').value;
+      var q = parseInt(raw, 10);
       next.push({
         id: row.dataset.id,
         name: row.querySelector('.gname').value.trim().slice(0, 10),
         prize: row.querySelector('.gprize').value.trim().slice(0, 30),
-        qty: clamp(isNaN(q) ? 1 : q, 1, 99),
+        qty: clamp(isNaN(q) ? 0 : q, 0, MAX_QTY),
         color: row.dataset.color,
-        img: (p && p.img) || ''
+        img: (prev[row.dataset.id] && prev[row.dataset.id].img) || ''
       });
     });
     draft = next;
@@ -2086,6 +2207,7 @@ input{font:inherit}
     setTitleInput.value = config.title;
     setLastInput.value = config.lastOne.name || '';
     setErr.classList.remove('on');
+    if (setTotalInput) setTotalInput.value = '';
     renderRows();
     swLast.setAttribute('aria-checked', draftLast ? 'true' : 'false');
     lastNameField.style.opacity = draftLast ? '1' : '.45';
@@ -2100,7 +2222,12 @@ input{font:inherit}
   gradeList.addEventListener('input', function (e) {
     if (e.target.classList.contains('gqty')) {
       var v = parseInt(e.target.value, 10);
-      if (!isNaN(v)) e.target.value = clamp(v, 1, 99);
+      if (!isNaN(v)) {
+        var c = clamp(v, 0, MAX_QTY);
+        if (String(c) !== e.target.value) e.target.value = c;
+      }
+      var row = e.target.closest('.grow');
+      if (row) row.classList.toggle('is-zero', (parseInt(e.target.value, 10) || 0) === 0);
       syncDraftFromDom();
     } else {
       syncDraftFromDom();
@@ -2167,9 +2294,12 @@ input{font:inherit}
     var step = e.target.closest('[data-step]');
     if (step) {
       var inp = row.querySelector('.gqty');
-      var q = clamp((parseInt(inp.value, 10) || 1) + parseInt(step.dataset.step, 10), 1, 99);
+      var cur = parseInt(inp.value, 10);
+      var q = clamp((isNaN(cur) ? 0 : cur) + parseInt(step.dataset.step, 10), 0, MAX_QTY);
       inp.value = q;
+      row.classList.toggle('is-zero', q === 0);
       syncDraftFromDom();
+      setErr.classList.remove('on');
       return;
     }
     if (e.target.closest('.del')) {
@@ -2185,6 +2315,21 @@ input{font:inherit}
       setErr.classList.remove('on');
     }
   });
+
+  if (quickSet) {
+    quickSet.addEventListener('click', function (e) {
+      var b = e.target.closest('.qpreset');
+      if (!b) return;
+      if (applyTotal(parseInt(b.dataset.total, 10))) sfxTap();
+    });
+    btnApplyTotal.addEventListener('click', function () {
+      if (applyTotal(setTotalInput.value)) sfxTap();
+    });
+    setTotalInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); if (applyTotal(setTotalInput.value)) sfxTap(); }
+    });
+    setTotalInput.addEventListener('input', function () { setErr.classList.remove('on'); });
+  }
 
   $('#btnAddGrade').addEventListener('click', function () {
     syncDraftFromDom();
