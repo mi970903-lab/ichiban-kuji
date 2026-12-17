@@ -227,6 +227,9 @@ input{font:inherit}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
 @media (min-width:600px){ .grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px} }
 @media (min-width:1200px){ .board{max-width:1240px;padding:20px} .grid{grid-template-columns:repeat(10,minmax(0,1fr));gap:11px} }
+/* 사용자가 정한 티켓 크기(가로·세로 개별) — 정한 폭 그대로 한 칸, 남는 폭은 가운데 정렬 */
+.grid.fixed{grid-template-columns:repeat(auto-fit,var(--tk-w,88px));justify-content:center}
+.grid.fixed .tk{width:100%;height:var(--tk-h,88px);aspect-ratio:auto}
 
 /* 미개봉 = 미니 쿠폰 앞면 (주황 + 흰 점선 + 왼쪽 흰 반원 탭 + 로고/바코드) */
 .tk{
@@ -250,11 +253,11 @@ input{font:inherit}
   width:15%;height:32%;background:#fff;border-radius:0 999px 999px 0;
   box-shadow:0 1px 3px rgba(120,40,0,.28);
 }
-.tk-col{position:absolute;left:17%;right:4%;top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:3px}
-.tk-gem{width:clamp(10px,26%,15px);height:auto;display:block}
-.tk-bar{position:relative;width:64%;max-width:26px;height:9px;background:#fff;border-radius:2px;overflow:hidden}
-.tk-bar::after{content:'';position:absolute;inset:2px;background:repeating-linear-gradient(90deg,#2a1200 0 1px,transparent 1px 2.5px)}
-.tk-no{font-family:var(--num);font-size:7.5px;font-weight:700;letter-spacing:.05em;color:rgba(255,255,255,.8);line-height:1}
+.tk-col{position:absolute;left:17%;right:4%;top:50%;transform:translateY(-50%);display:grid;justify-items:center;gap:calc(3px * var(--tk-f,1))}
+.tk-gem{width:calc(clamp(10px,26%,15px) * var(--tk-f,1));height:auto;display:block}
+.tk-bar{position:relative;width:64%;max-width:calc(26px * var(--tk-f,1));height:calc(9px * var(--tk-f,1));background:#fff;border-radius:calc(2px * var(--tk-f,1));overflow:hidden}
+.tk-bar::after{content:'';position:absolute;inset:calc(2px * var(--tk-f,1));background:repeating-linear-gradient(90deg,#2a1200 0 1px,transparent 1px 2.5px)}
+.tk-no{font-family:var(--num);font-size:calc(7.5px * var(--tk-f,1));font-weight:700;letter-spacing:.05em;color:rgba(255,255,255,.8);line-height:1}
 /* 개봉 = 주황 테두리 + 흰/파란 띠 + 진회색(또는 금색) 팔각형 */
 .tk.is-open{background:linear-gradient(152deg,#ff8c2b 0%,#f96a0a 52%,#e74900 100%);box-shadow:0 4px 12px rgba(160,50,0,.3), inset 0 0 0 1px rgba(255,255,255,.18)}
 .tk.is-open::after{opacity:.35}
@@ -269,7 +272,7 @@ input{font:inherit}
   display:grid;place-items:center;padding-bottom:5%;
 }
 .tk-oct::after{content:'';position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(180deg,rgba(170,180,196,.55),rgba(120,130,145,.12))}
-.tk-g{position:relative;z-index:1;font-family:var(--disp);font-size:clamp(8px,2.5vw,11px);color:#fff;letter-spacing:.01em;white-space:nowrap}
+.tk-g{position:relative;z-index:1;font-family:var(--disp);font-size:calc(clamp(8px,2.5vw,11px) * var(--tk-f,1));color:#fff;letter-spacing:.01em;white-space:nowrap}
 .tk-oct.rare{background:radial-gradient(80% 80% at 50% 38%,#fff6b8,#ffd93d 45%,#ffbe1c 78%,#ffb000);box-shadow:0 0 14px rgba(255,190,40,.8)}
 .tk-oct.rare .tk-g{color:#2a1c02;font-weight:800}
 .tk-oct.rare::after{background:linear-gradient(180deg,rgba(220,150,0,.45),rgba(180,110,0,.12))}
@@ -769,6 +772,18 @@ input{font:inherit}
 .qapply:hover{filter:brightness(1.05)}
 .qapply:active{transform:scale(.95)}
 .qhint{margin:7px 0 0;font-size:10.5px;color:var(--ink-faint);line-height:1.5;word-break:keep-all}
+/* 티켓(종이) 크기 — 가로·세로 개별 조절 */
+.tksize{margin-top:8px;padding:10px;border-radius:13px;background:var(--panel-soft);border:1px solid var(--line)}
+.tksize-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.tksize-head .t{font-size:11.5px;font-weight:700;color:var(--ink-dim);letter-spacing:.02em}
+.tksize-reset{height:26px;padding:0 9px;border-radius:8px;border:1px solid var(--line-strong);color:var(--ink-faint);font-size:11px;font-weight:700;white-space:nowrap}
+.tksize-reset:hover{color:var(--orange-2);border-color:var(--orange)}
+.tksize-reset:active{transform:scale(.95)}
+.tksize-row{display:grid;grid-template-columns:32px minmax(0,1fr) 54px;align-items:center;gap:8px;margin-top:7px}
+.tksize-row label{font-size:11.5px;font-weight:700;color:var(--ink-dim);white-space:nowrap}
+.tksize-row input[type=range]{width:100%;min-width:0;height:20px;margin:0;accent-color:var(--orange);cursor:pointer}
+.tksize-row .px{display:flex;align-items:baseline;justify-content:flex-end;gap:1px;font-family:var(--num);font-size:11px;color:var(--ink-faint)}
+.tksize-row .px b{font-family:var(--num);font-size:15px;font-weight:700;color:var(--ink)}
 .note{font-size:11px;color:var(--ink-faint);line-height:1.55;margin:6px 0 0;word-break:keep-all}
 .err{display:none;margin:8px 0 0;padding:9px 11px;border-radius:10px;background:rgba(255,90,110,.14);border:1px solid rgba(255,90,110,.4);color:#ffb3bd;font-size:12px}
 .err.on{display:block}
@@ -1161,6 +1176,22 @@ input{font:inherit}
       </div>
       <p class="qhint">장수를 고르면 지금 등급 수량 비율 그대로 총 장수를 다시 채워요. 아래에서 숫자를 직접 고친 뒤 저장하세요.</p>
     </div>
+    <div class="tksize">
+      <div class="tksize-head">
+        <span class="t">티켓(종이) 크기</span>
+        <button class="tksize-reset" id="btnTkReset" type="button">기본값</button>
+      </div>
+      <div class="tksize-row">
+        <label for="tkW">가로</label>
+        <input type="range" id="tkW" min="48" max="160" step="2" value="88" aria-label="티켓 가로(너비) 크기">
+        <span class="px"><b id="tkWv">88</b>px</span>
+      </div>
+      <div class="tksize-row">
+        <label for="tkH">세로</label>
+        <input type="range" id="tkH" min="40" max="160" step="2" value="88" aria-label="티켓 세로(높이) 크기">
+        <span class="px"><b id="tkHv">88</b>px</span>
+      </div>
+    </div>
     <p class="note">수량을 바꾸면 저장할 때 판이 새로 섞이고, 지금까지 연 기록은 초기화돼요. 제목·상품명만 바꾸면 기록은 그대로 남아요. 등급 수량을 0으로 두면 그 등급은 판에서 빠져요.</p>
     <div class="err" id="setErr"></div>
 
@@ -1297,7 +1328,7 @@ input{font:inherit}
 (function () {
   'use strict';
 
-  var LS = { config: 'kuji_v2_config', board: 'kuji_v2_board', opened: 'kuji_v2_opened', kiosk: 'kuji_v2_kiosk' };
+  var LS = { config: 'kuji_v2_config', board: 'kuji_v2_board', opened: 'kuji_v2_opened', kiosk: 'kuji_v2_kiosk', ticket: 'kuji_v2_ticket' };
   var PALETTE = ['#f2b23e', '#7f9cf5', '#4fd1a5', '#f2739b', '#b08bf0', '#ff7a45', '#54c8e8', '#f7d05a'];
   var DEFAULT_CONFIG = {
     title: '자체 이치방쿠지',
@@ -1462,6 +1493,7 @@ input{font:inherit}
 
   function load() {
     kiosk = normalizeKiosk(readJSON(LS.kiosk));
+    ticketSize = normalizeTicketSize(readJSON(LS.ticket));
     var savedCfg = readJSON(LS.config);
     config = savedCfg ? normalizeConfig(savedCfg) : clone(DEFAULT_CONFIG);
 
@@ -1496,6 +1528,46 @@ input{font:inherit}
   function saveConfig() { return writeJSON(LS.config, config); }
   function saveBoard() { writeJSON(LS.board, board); }
   function saveOpened() { writeJSON(LS.opened, opened); }
+
+  /* ---------- 티켓(종이) 크기: 가로·세로 개별 조절 ----------
+     null = 화면 폭에 맞춰 알아서 맞추는 기본 크기(지금까지의 보드 모습) */
+  var TK_W = { min: 48, max: 160, def: 88 };
+  var TK_H = { min: 40, max: 160, def: 88 };
+  var ticketSize = { w: null, h: null };
+
+  function normalizeTicketSize(raw) {
+    if (!raw || typeof raw !== 'object') return { w: null, h: null };
+    var w = parseInt(raw.w, 10), h = parseInt(raw.h, 10);
+    return {
+      w: isNaN(w) ? null : clamp(w, TK_W.min, TK_W.max),
+      h: isNaN(h) ? null : clamp(h, TK_H.min, TK_H.max)
+    };
+  }
+  function saveTicketSize() { return writeJSON(LS.ticket, { w: ticketSize.w, h: ticketSize.h }); }
+  function applyTicketSize(sz) {
+    var w = sz && sz.w != null ? clamp(parseInt(sz.w, 10) || TK_W.def, TK_W.min, TK_W.max) : null;
+    var h = sz && sz.h != null ? clamp(parseInt(sz.h, 10) || TK_H.def, TK_H.min, TK_H.max) : null;
+    if (w == null || h == null) {
+      gridEl.classList.remove('fixed');
+      gridEl.style.removeProperty('--tk-w');
+      gridEl.style.removeProperty('--tk-h');
+      gridEl.style.removeProperty('--tk-f');
+      return;
+    }
+    gridEl.classList.add('fixed');
+    gridEl.style.setProperty('--tk-w', w + 'px');
+    gridEl.style.setProperty('--tk-h', h + 'px');
+    /* 안쪽 점선·바코드·번호·등급 글자는 짧은 변(min) 기준으로 비례 축소/확대 */
+    gridEl.style.setProperty('--tk-f', String(Math.round(Math.min(w, h) / 88 * 1000) / 1000));
+  }
+  function measureTile() {
+    var t = gridEl.querySelector('.tk');
+    if (t) {
+      var r = t.getBoundingClientRect();
+      if (r.width > 1 && r.height > 1) return { w: Math.round(r.width), h: Math.round(r.height) };
+    }
+    return { w: TK_W.def, h: TK_H.def };
+  }
 
   /* ---------- kiosk state (관리자 PIN · 뽑기권 충전/차감) ---------- */
   function normalizeKiosk(raw) {
@@ -1661,6 +1733,8 @@ input{font:inherit}
   function hideModal(m) {
     m.classList.remove('open');
     if (m === modal) clearTimers();
+    /* 설정 창을 저장 없이 닫으면 티켓 크기는 저장된 값으로 돌아간다 */
+    if (m === setModal) applyTicketSize(ticketSize);
     var i = openStack.indexOf(m);
     if (i > -1) openStack.splice(i, 1);
     setTimeout(function () {
@@ -2212,8 +2286,44 @@ input{font:inherit}
     swLast.setAttribute('aria-checked', draftLast ? 'true' : 'false');
     lastNameField.style.opacity = draftLast ? '1' : '.45';
     setLastInput.disabled = !draftLast;
+    /* 티켓 크기: 저장된 값이 없으면 지금 화면의 실제 티켓 크기를 보여 준다 */
+    var m = measureTile();
+    tkAuto = ticketSize.w == null || ticketSize.h == null;
+    draftTk = {
+      w: tkAuto ? clamp(m.w, TK_W.min, TK_W.max) : ticketSize.w,
+      h: tkAuto ? clamp(m.h, TK_H.min, TK_H.max) : ticketSize.h
+    };
+    syncTkUI();
     showModal(setModal);
   }
+
+  /* ---------- 티켓(종이) 크기 조절 ---------- */
+  var tkWEl = $('#tkW'), tkHEl = $('#tkH'), tkWv = $('#tkWv'), tkHv = $('#tkHv');
+  var draftTk = { w: TK_W.def, h: TK_H.def }, tkAuto = true;
+  function syncTkUI() {
+    tkWEl.value = String(draftTk.w);
+    tkHEl.value = String(draftTk.h);
+    tkWv.textContent = String(draftTk.w);
+    tkHv.textContent = String(draftTk.h);
+  }
+  function onTkInput() {
+    draftTk = {
+      w: clamp(parseInt(tkWEl.value, 10) || TK_W.def, TK_W.min, TK_W.max),
+      h: clamp(parseInt(tkHEl.value, 10) || TK_H.def, TK_H.min, TK_H.max)
+    };
+    tkAuto = false;
+    syncTkUI();
+    applyTicketSize(draftTk);
+  }
+  tkWEl.addEventListener('input', onTkInput);
+  tkHEl.addEventListener('input', onTkInput);
+  $('#btnTkReset').addEventListener('click', function () {
+    tkAuto = true;
+    applyTicketSize({ w: null, h: null });
+    var m = measureTile();
+    draftTk = { w: clamp(m.w, TK_W.min, TK_W.max), h: clamp(m.h, TK_H.min, TK_H.max) };
+    syncTkUI();
+  });
   btnSettingsEl.addEventListener('click', function () {
     if (kiosk.lockEnabled) { openPinModal(openSettings); return; }
     openSettings();
@@ -2420,6 +2530,9 @@ input{font:inherit}
 
     var prevConfig = config;
     config = next;
+    /* 티켓 크기는 보드 판을 새로 섞지 않고 바로 저장 */
+    ticketSize = tkAuto ? { w: null, h: null } : { w: draftTk.w, h: draftTk.h };
+    saveTicketSize();
     if (!saveConfig()) {
       config = prevConfig;
       saveConfig();
@@ -2670,6 +2783,7 @@ input{font:inherit}
   load();
   // keep a stable board on very first visit, without writing starting values to storage
   render();
+  applyTicketSize(ticketSize);
 
   window.__kuji = {
     get board() { return board.slice(); },
@@ -2684,6 +2798,12 @@ input{font:inherit}
     get card() { return cardOn ? clone(cardData || {}) : null; },
     get cardShown() { return cardOn; },
     get lastImg() { return (config.lastOne && config.lastOne.img) || ''; },
+    get ticketSize() { return { w: ticketSize.w, h: ticketSize.h }; },
+    setTicketSize: function (w, h) {
+      ticketSize = normalizeTicketSize({ w: w, h: h });
+      saveTicketSize();
+      applyTicketSize(ticketSize);
+    },
     openSettings: openSettings,
     leftCount: leftCount,
     rndInt: rndInt,
